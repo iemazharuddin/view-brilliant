@@ -1,0 +1,110 @@
+@extends('layouts.app')
+
+@section('title', 'Add Category')
+@section('page_title', 'Add New Category')
+@section('page_subtitle', 'Create a category for your store products.')
+
+@push('styles')
+<style>
+       html{
+        scrollbar-width:none;
+    }
+    .lbl { display:block; margin-bottom:6px; font-size:12px; font-weight:700; }
+    .lbl i { color:#ef4444; font-style:normal; }
+    .inp { width:100%; border:1px solid var(--line); background:var(--card); color:var(--txt); border-radius:12px; padding:10px 14px; font-size:13px; transition:border-color .15s, box-shadow .15s; }
+    .inp::placeholder { color:var(--mut); opacity:.7; }
+    .inp:focus { outline:none; border-color:#3d5afe; box-shadow:0 0 0 4px rgba(61,90,254,.14); }
+    select.inp { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+    .err { margin-top:5px; font-size:12px; font-weight:600; color:#dc2626; }
+    .prefix { position:relative; }
+    .prefix span { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:var(--mut); pointer-events:none; }
+    .prefix .inp { padding-left:44px; }
+    .drop { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:170px; border:1.5px dashed var(--line); border-radius:16px; background:var(--soft); text-align:center; cursor:pointer; overflow:hidden; transition:border-color .15s, background .15s; }
+    .drop:hover { border-color:#3d5afe; }
+    .drop img { width:100%; height:170px; object-fit:cover; }
+    .switch { position:relative; width:42px; height:24px; flex:none; border-radius:999px; background:var(--line); transition:background .2s; }
+    .switch::after { content:""; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
+    input:checked + .switch { background:#3d5afe; }
+    input:checked + .switch::after { transform:translateX(18px); }
+</style>
+@endpush
+
+@section('content')
+<form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data" class="mx-auto max-w-5xl space-y-5">
+    @csrf
+
+    <div class="grid gap-5 lg:grid-cols-[1fr_300px]">
+        <section class="card p-5 sm:p-6">
+            <div class="mb-5 flex items-center gap-3">
+                <span class="chipi h-10 w-10 text-sm" style="--a:#8b5cf6"><i class="fa-solid fa-layer-group"></i></span>
+                <div>
+                    <h2 class="text-sm font-extrabold">Category information</h2>
+                    <p class="muted text-xs">Enter the details of your new category.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                    <label class="lbl" for="name">Category name <i>*</i></label>
+                    <input id="name" type="text" name="name" value="{{ old('name') }}" required placeholder="Example: Laptops" class="inp">
+                    @error('name') <p class="err">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="lbl" for="slug">Slug</label>
+                    <input id="slug" type="text" name="slug" value="{{ old('slug') }}" placeholder="auto-generated if empty" class="inp">
+                    @error('slug') <p class="err">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="lbl" for="description">Description</label>
+                    <textarea id="description" name="description" rows="5" placeholder="Write a short description..." class="inp">{{ old('description') }}</textarea>
+                    @error('description') <p class="err">{{ $message }}</p> @enderror
+                </div>
+            </div>
+        </section>
+
+        <div class="space-y-5">
+            <section class="card p-5">
+                <label class="lbl" for="image">Category image</label>
+                <label for="image" class="drop" id="drop">
+                    <span class="chipi h-11 w-11 text-base" style="--a:#8b5cf6"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                    <span class="text-xs font-bold">Click to upload</span>
+                    <span class="muted text-[11px]">PNG, JPG or WebP</span>
+                </label>
+                <input id="image" type="file" name="image" accept="image/*" class="sr-only">
+                @error('image') <p class="err">{{ $message }}</p> @enderror
+            </section>
+
+            <section class="card p-5">
+                <input type="hidden" name="is_active" value="0">
+                <label class="flex cursor-pointer items-center justify-between gap-4">
+                    <span>
+                        <span class="block text-sm font-extrabold">Active category</span>
+                        <span class="muted text-xs">Show this category on the store.</span>
+                    </span>
+                    <input type="checkbox" name="is_active" value="1" {{ old('is_active', 1) ? 'checked' : '' }} class="peer sr-only">
+                    <span class="switch"></span>
+                </label>
+            </section>
+        </div>
+    </div>
+
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <a href="{{ route('admin.categories.index') }}" class="btn-soft rounded-xl px-6 py-2.5 text-center text-[13px] font-bold">Cancel</a>
+        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-[13px] font-bold text-white transition hover:-translate-y-px" style="background:linear-gradient(135deg,#3d5afe,#2539b8);box-shadow:0 8px 20px -8px rgba(61,90,254,.7)">
+            <i class="fa-solid fa-check text-[11px]"></i> Save category
+        </button>
+    </div>
+</form>
+@endsection
+
+@push('scripts')
+<script>
+    document.getElementById('image')?.addEventListener('change', e => {
+        const f = e.target.files[0], drop = document.getElementById('drop');
+        if (!f) return;
+        drop.innerHTML = '<img src="' + URL.createObjectURL(f) + '" alt="Preview">';
+    });
+</script>
+@endpush

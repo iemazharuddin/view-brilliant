@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class Order extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'customer_name',
+        'email',
+        'phone',
+        'address',
+        'total_amount',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'total_amount' => 'decimal:2',
+        ];
+    }
+
+    // Order ke tamam items
+    public function items()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    // Order ka customer
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+}
